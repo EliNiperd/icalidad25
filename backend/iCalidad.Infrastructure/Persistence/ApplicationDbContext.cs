@@ -21,6 +21,7 @@ namespace iCalidad.Infrastructure.Persistence
         public DbSet<Puesto> Puestos => Set<Puesto>();
         public DbSet<EmpleadoPuesto> EmpleadosPuestos => Set<EmpleadoPuesto>();
         public DbSet<Normativa> Normativas => Set<Normativa>();
+        public DbSet<TipoDocumento> TiposDocumentos => Set<TipoDocumento>();
         public DbSet<Requisito> Requisitos => Set<Requisito>();
         public DbSet<Proceso> Procesos => Set<Proceso>();
         public DbSet<SubProceso> SubProcesos => Set<SubProceso>();
