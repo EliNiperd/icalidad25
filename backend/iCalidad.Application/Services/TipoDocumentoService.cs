@@ -63,6 +63,7 @@ namespace iCalidad.Application.Services
             {
                 Items = dtos,
                 TotalRecords = totalRecords,
+                TotalPages = (int)Math.Ceiling((double)totalRecords / pageSize),
                 PageNumber = pageNumber,
                 PageSize = pageSize
             };

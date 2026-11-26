@@ -22,6 +22,7 @@ La suite **iCalidad** sigue una arquitectura **Modular Monolith** (Clean Archite
 3. **Estilos centralizados (Tailwind v4):** usar exclusivamente los tokens de `frontend/app/globals.css` y los componentes base (`Card`, `Input`, `Button`, `Label`, `DataTable`, `TableSkeleton`). Evitar estilos inline ad-hoc y `router.back()` en botones *Cancelar* (siempre usar `router.push('/icalidad/...')`).
 4. **Pruebas unitarias obligatorias (xUnit):** cada servicio en `iCalidad.Application` debe incluir su suite `*ServiceTests` en `iCalidad.UnitTests` cubriendo casos felices, validaciones de negocio y regresiones.
 5. **Flujo de ramas:** desarrollar en `developer` (o ramas `feature/pd-*` hacia `developer`), validar en el ambiente de desarrollo y promover a `main` con versionamiento y actualización de `CHANGELOG.md`.
+6. **Deuda técnica detectada (Paginación en catálogos Core):** normalizar `pageNumber` (`>= 1`) y `pageSize` (`1..100`) en los servicios `GetPagedAsync` de los catálogos Core existentes (Gerencias, Departamentos, Puestos, Empleados, Normativas, Requisitos, Procesos), replicando el patrón aplicado en `TipoDocumentoService`.
 
 ---
 
