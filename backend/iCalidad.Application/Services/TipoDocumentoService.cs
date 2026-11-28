@@ -274,7 +274,7 @@ namespace iCalidad.Application.Services
             entity.CodigoDependiente = request.CodigoDependiente;
             entity.CodigoPadre = request.CodigoPadre;
             entity.NumeroRevisionInicial = request.NumeroRevisionInicial;
-            entity.TiempoRevisionLimite = request.TiempoRevisionLimite > 0 ? request.TiempoRevisionLimite : 365;
+            entity.TiempoRevisionLimite = request.TiempoRevisionLimite;
             entity.Imprimir = request.Imprimir;
             entity.GuardarComo = request.GuardarComo;
             entity.IdRevisionTecnica = request.IdRevisionTecnica;
@@ -309,37 +309,38 @@ namespace iCalidad.Application.Services
                 };
             }
 
-            // TODO (PD-2/PD-3): Validar dependencias en Doc_TDocumento y Doc_TSolicitud cuando se agreguen al DbContext.
-            try
-            {
-                _context.TiposDocumentos.Remove(entity);
-                await _context.SaveChangesAsync();
+            var tieneDocumentos = await _context.Documentos
+                .AnyAsync(d => d.IdTipoDocumento == id);
 
-                return new TipoDocumentoResultDto
-                {
-                    Resultado = 1,
-                    Mensaje = "Tipo de documento eliminado correctamente."
-                };
-            }
-            catch (DbUpdateException ex)
+            if (tieneDocumentos)
             {
-                var innerMessage = ex.InnerException?.Message ?? ex.Message;
-                if (innerMessage.Contains("REFERENCE constraint", StringComparison.OrdinalIgnoreCase) ||
-                    innerMessage.Contains("FOREIGN KEY", StringComparison.OrdinalIgnoreCase))
-                {
-                    return new TipoDocumentoResultDto
-                    {
-                        Resultado = -1,
-                        Mensaje = "No se puede eliminar el tipo de documento porque tiene documentos o solicitudes asociadas."
-                    };
-                }
-
                 return new TipoDocumentoResultDto
                 {
                     Resultado = -1,
-                    Mensaje = "No se pudo eliminar el tipo de documento debido a un error en la base de datos."
+                    Mensaje = "No se puede eliminar el tipo de documento porque tiene documentos asociados."
                 };
             }
+
+            var tieneSolicitudes = await _context.SolicitudesDocumentos
+                .AnyAsync(s => s.IdTipoDocumento == id);
+
+            if (tieneSolicitudes)
+            {
+                return new TipoDocumentoResultDto
+                {
+                    Resultado = -1,
+                    Mensaje = "No se puede eliminar el tipo de documento porque tiene solicitudes asociadas."
+                };
+            }
+
+            _context.TiposDocumentos.Remove(entity);
+            await _context.SaveChangesAsync();
+
+            return new TipoDocumentoResultDto
+            {
+                Resultado = 1,
+                Mensaje = "Tipo de documento eliminado correctamente."
+            };
         }
 
         private static TipoDocumentoDto MapToDto(TipoDocumento t) => new()

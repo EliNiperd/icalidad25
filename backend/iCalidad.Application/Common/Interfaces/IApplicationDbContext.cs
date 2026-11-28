@@ -15,6 +15,8 @@ namespace iCalidad.Application.Common.Interfaces
         DbSet<EmpleadoPuesto> EmpleadosPuestos { get; }
         DbSet<Normativa> Normativas { get; }
         DbSet<TipoDocumento> TiposDocumentos { get; }
+        DbSet<Documento> Documentos { get; }
+        DbSet<SolicitudDocumento> SolicitudesDocumentos { get; }
         DbSet<Requisito> Requisitos { get; }
         DbSet<Proceso> Procesos { get; }
         DbSet<SubProceso> SubProcesos { get; }
