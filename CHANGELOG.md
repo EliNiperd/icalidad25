@@ -8,7 +8,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Planned
-- Migration of remaining catalogs.
+- Fase PD-2: Solicitudes de Documentos y Bandeja del Administrador (Módulo Poder Documental).
+- Normalización de parámetros de paginación (`pageNumber`, `pageSize`) en catálogos Core existentes.
+
+## [1.9.0] - 2026-11-27
+
+### Added
+- **Módulo Poder Documental — Fase PD-1: Catálogo de Tipos de Documentos (`Doc_TTipoDocumento`)**:
+  - **Backend (`.NET 9` & `EF Core`)**:
+    - Entidad `TipoDocumento` (`Doc_TTipoDocumento`) y entidades base `Documento` (`Doc_TDocumento`) y `SolicitudDocumento` (`Doc_TSolicitud`) con configuraciones Fluent API usando `tb.UseSqlOutputClause(false)`.
+    - Servicio `ITipoDocumentoService` / `TipoDocumentoService` con paginación normalizada (`pageNumber >= 1`, `pageSize` en `1..100`), cálculo de `TotalPages`, búsqueda, ordenamiento, unicidad de clave/nombre, validaciones de rango (`TiempoRevisionLimite >= 1`, `NumeroRevisionInicial >= 0`, `IdRevisionTecnica >= 1`), auditoría JWT y validación explícita de dependencias en `Doc_TDocumento` y `Doc_TSolicitud` al eliminar.
+    - Controlador REST `TiposDocumentosController` en `/api/documentos/tipos` protegido con `[Authorize]`.
+  - **Pruebas Unitarias (`xUnit`)**:
+    - `TipoDocumentoServiceTests` con 18 casos de prueba cubriendo altas, actualizaciones, duplicados, espacios en blanco, validaciones de rango, paginación normalizada, `TotalPages`, listado activo, `GetById` y bloqueo de eliminación con documentos/solicitudes asociadas (**59/59** pruebas en verde).
+  - **Frontend (`Next.js 16` & `Tailwind CSS v4`)**:
+    - Rutas `/icalidad/documentos/tipos`, `/icalidad/documentos/tipos/create` y `/icalidad/documentos/tipos/[id]/edit`.
+    - Esquema Zod (`tipo-documento.ts`) con `.trim()` y validación alineada al backend, Server Actions (`tipos-documentos.ts`) vía `apiFetch` sin acceso directo a `mssql`.
+    - Formulario refactorizado bajo SOLID en 4 subcomponentes de sección (`datos-generales-section`, `reglas-codificacion-section`, `control-distribucion-section`, `clasificacion-section`) y botón *Cancelar* con `router.push('/icalidad/documentos/tipos')`.
+  - **Base de Datos / Menú**:
+    - Script SQL idempotente `docs/sql/pd-1-menu-tipos-documentos.sql` para habilitar la ruta `/icalidad/documentos/tipos` (`IdMenu = 11`) y el rol Administrador Poder Documental (`IdRol = 2`) en `IdMenu = 30`.
 
 ## [1.8.1] - 2026-11-23
 

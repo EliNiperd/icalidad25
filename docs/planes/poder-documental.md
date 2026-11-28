@@ -72,31 +72,32 @@ flowchart LR
 
 ---
 
-### Fase PD-1: Catálogo de Tipos de Documentos (`Doc_TTipoDocumento`)
+### Fase PD-1: Catálogo de Tipos de Documentos (`Doc_TTipoDocumento`) — Completada ✅ (`v1.9.0`)
 **Objetivo:** Implementar el CRUD completo de Tipos de Documentos exponiendo todas las reglas de negocio de la tabla `Doc_TTipoDocumento`.
 
 - **Backend (`.NET 9`):**
-  - `Domain`: Entidad `TipoDocumento`.
-  - `Infrastructure`: `TipoDocumentoConfiguration` (`tb.UseSqlOutputClause(false)`) y `DbSet<TipoDocumento>` en `ApplicationDbContext`.
-  - `Application`: `TipoDocumentoDtos.cs`, `ITipoDocumentoService` y `TipoDocumentoService` (paginación, búsqueda, ordenamiento, unicidad de `ClaveTipoDocumento` y `NombreTipoDocumento`, validación de dependencias en `Doc_TDocumento`/`Doc_TSolicitud` al eliminar, auditoría JWT).
+  - `Domain`: Entidad `TipoDocumento` y entidades base `Documento` (`Doc_TDocumento`) y `SolicitudDocumento` (`Doc_TSolicitud`).
+  - `Infrastructure`: `TipoDocumentoConfiguration`, `DocumentoConfiguration` y `SolicitudDocumentoConfiguration` (`tb.UseSqlOutputClause(false)`) registrados en `ApplicationDbContext`.
+  - `Application`: `TipoDocumentoDtos.cs`, `ITipoDocumentoService` y `TipoDocumentoService` (paginación normalizada con `TotalPages`, búsqueda, ordenamiento, unicidad de `ClaveTipoDocumento` y `NombreTipoDocumento`, validación explícita de dependencias en `Doc_TDocumento`/`Doc_TSolicitud` al eliminar, auditoría JWT).
   - `WebAPI`: `TiposDocumentosController` en `/api/documentos/tipos` (`GET /`, `GET /list`, `GET /{id}`, `POST /`, `PUT /{id}`, `DELETE /{id}`).
 - **Frontend (`Next.js 16`):**
   - Rutas `/icalidad/documentos/tipos`, `/icalidad/documentos/tipos/create` y `/icalidad/documentos/tipos/[id]/edit`.
-  - Formulario organizado en 4 secciones claras con descripciones:
+  - Formulario organizado en 4 secciones desacopladas (SOLID) con descripciones:
     1. *Datos Generales* (`ClaveTipoDocumento`, `NombreTipoDocumento`, `IdEstatusTipoDocumento`).
     2. *Reglas de Codificación* (`CodigoLibre`, `CodigoDependiente`, `CodigoPadre`, `NumeroRevisionInicial`).
     3. *Control de Distribución y Revisión* (`TiempoRevisionLimite`, `Imprimir`, `GuardarComo`, `IdRevisionTecnica`).
     4. *Clasificación* (`Registro`, `DocumentoExterno`, `DocumentoEsp`, `Proceso`).
-  - Alta de la ruta `/icalidad/documentos/tipos` en `Gen_TMenu`.
-- **Pruebas Unitarias (`TipoDocumentoServiceTests`):**
+  - Alta/actualización de la ruta `/icalidad/documentos/tipos` en `Gen_TMenu` versionada en `docs/sql/pd-1-menu-tipos-documentos.sql`.
+- **Pruebas Unitarias (`TipoDocumentoServiceTests` — 18 pruebas):**
   - Alta exitosa con auditoría y valores por defecto.
-  - Rechazo por clave o nombre duplicado.
-  - Actualización completa de banderas y estatus.
+  - Rechazo por clave/nombre duplicado, espacios en blanco y rangos inválidos (`TiempoRevisionLimite`, `IdRevisionTecnica`).
+  - Actualización completa de banderas, validaciones y estatus.
   - Bloqueo de eliminación si existen documentos o solicitudes asociadas.
+  - Paginación normalizada y cálculo de `TotalPages`.
 - **Criterios de Aceptación:**
-  - [ ] CRUD completo en Light y Dark Mode sin `mssql` en frontend.
-  - [ ] Botón *Cancelar* redirige a `/icalidad/documentos/tipos`.
-  - [ ] `dotnet test` 100% en verde y `tsc --noEmit` sin errores.
+  - [x] CRUD completo en Light y Dark Mode sin `mssql` en frontend.
+  - [x] Botón *Cancelar* redirige a `/icalidad/documentos/tipos`.
+  - [x] `dotnet test` 100% en verde (59/59) y `tsc --noEmit` sin errores.
 
 ---
 
