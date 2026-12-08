@@ -55,6 +55,7 @@ Para aprobar o rechazar en cualquier etapa del flujo de firmas (`Doc_TFirma`), e
 - **ISO 9001:2015 — Cláusula 7.5.2 (Creación y actualización):** exige asegurar la *revisión y aprobación apropiada* de la información documentada respecto a su conveniencia y adecuación antes de su liberación.
 - **ISO 9001:2015 — Cláusula 7.5.3 (Control de la información documentada):** exige controlar la distribución, acceso, recuperación, uso, control de cambios (versiones) y protección contra pérdida de integridad o uso inadecuado.
 - **Buenas prácticas de firma electrónica (ISO/IEC 27001 · 21 CFR Part 11 como referencia QMS):** la re-autenticación en el acto de firma evita suplantaciones en sesiones abiertas (equipos compartidos), garantiza el principio de **no repudio** y vincula criptográficamente la aprobación con la versión exacta del binario revisado.
+- **Matriz viva de cumplimiento:** el detalle cláusula por cláusula de cómo cada proceso implementado cumple con ISO 9001:2015 se mantiene en [`docs/cumplimiento-iso-9001.md`](../cumplimiento-iso-9001.md).
 
 ---
 
@@ -101,19 +102,24 @@ flowchart LR
 
 ---
 
-### Fase PD-2: Solicitudes de Documentos y Bandeja del Administrador
+### Fase PD-2: Solicitudes de Documentos y Bandeja del Administrador — Completada ✅ (`v1.10.0`)
 **Objetivo:** Gestionar solicitudes de *Nuevo Documento (1)*, *Inactivación (2)*, *Modificación (3)* y *Remisión (4)* (`Doc_TSolicitud`, `Doc_RSolicitudPuesto`, `Doc_RSolicitudFirma`).
 
-- **Alcance:**
-  - Creación de solicitud por usuario con permiso, definiendo puestos con acceso y participantes del flujo de firmas.
-  - Bandeja de Administrador para **Aceptar (2)** o **Rechazar (3)** (motivo obligatorio al rechazar).
-  - Al **Aceptar** solicitud de *Nuevo Documento*: crea `Doc_TDocumento` en `Elaboración (1)` con `RevisionDocumento = 0` (o `NumeroRevisionInicial`), asigna `NumeroDocumento` y genera ruta en `Doc_TFirma`.
-  - Al **Aceptar** solicitud de *Modificación*: cambia `Doc_TDocumento` a `Revisión (5)` (respaldando `IdEstatusDocumentoAnterior`), habilita edición al responsable y crea nueva ruta en `Doc_TFirma`.
-  - Notificaciones por correo vía `IEmailService` (MailKit).
-- **Pruebas Unitarias (`SolicitudServiceTests`):** alta, aprobación (creación/modificación), rechazo con motivo obligatorio, bloqueo de doble solicitud activa sobre el mismo documento.
+- **Alcance implementado:**
+  - Roles estrictos por bandeja: `IdRol = 7` (*Poder Documental Usuario*) para "Mis Solicitudes" y alta; `IdRol = 2` (*Poder Documental Administrador*) para "Solicitudes por Atender (Admin)", aprobación, rechazo y configuración.
+  - Enfoque híbrido de firmas: auto-asignación de `Revisión Forma (Rol 10)` y `Revisión Técnica (Rol 11, si TipoDocumento.IdRevisionTecnica > 0)` en el alta, con opción para que el Administrador confirme en 1 clic o reasigne firmantes al aprobar.
+  - Al **Aceptar** *Nuevo Documento (1)*: crea `Doc_TDocumento` en `Elaboración (1)` con `RevisionDocumento = NumeroRevisionInicial` (o `0`), asigna `NumeroDocumento` y materializa `Doc_TFirma`.
+  - Al **Aceptar** *Modificación (3)*: archiva firmas previas en `Doc_TFirmaHistorial`, pasa `Doc_TDocumento` a `Revisión (5)` (respaldando `IdEstatusDocumentoAnterior`) y reinicia/materializa `Doc_TFirma`.
+  - Al **Aceptar** *Inactivación (2)*: pasa `Doc_TDocumento` a `Baja (7)` respaldando `IdEstatusDocumentoAnterior` (ignorando el campo legado `Cancelado`).
+  - *Remisión (4)* configurable mediante `Doc_TConfiguracionDocumento.AutoAprobarRemision` (switch en bandeja Admin).
+  - Rechazo con columna dedicada `Doc_TSolicitud.MotivoRechazo` preservando `Observacion` original.
+  - Notificaciones por correo vía `IEmailService` (MailKit) en creación, aprobación, asignación de elaborador y rechazo.
+  - Scripts SQL idempotentes en `docs/sql/pd-2-solicitudes.sql` y `docs/sql/pd-2-menu-solicitudes.sql`.
+- **Pruebas Unitarias (`SolicitudServiceTests` — 10 pruebas):** alta híbrida con/sin revisión técnica, validaciones, aprobación (creación con ajuste de firmas, modificación con archivado de historial, inactivación a Baja, remisión manual y auto-aprobada), rechazo con motivo obligatorio preservando observación, bloqueo de doble solicitud activa y validación estricta de roles/propiedad.
 - **Criterios de Aceptación:**
-  - [ ] Bandejas diferenciadas: "Mis Solicitudes" y "Solicitudes por Atender (Admin)".
-  - [ ] Correos enviados en creación, aprobación y rechazo.
+  - [x] Bandejas diferenciadas: "Mis Solicitudes" (`/icalidad/documentos/solicitudes`) y "Solicitudes por Atender (Admin)" (`/icalidad/documentos/solicitudes/admin`).
+  - [x] Correos enviados en creación, aprobación y rechazo.
+  - [x] `dotnet test` 100% en verde (69/69) y `tsc --noEmit` sin errores.
 
 ---
 

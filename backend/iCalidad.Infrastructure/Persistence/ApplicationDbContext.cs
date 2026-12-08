@@ -24,6 +24,12 @@ namespace iCalidad.Infrastructure.Persistence
         public DbSet<TipoDocumento> TiposDocumentos => Set<TipoDocumento>();
         public DbSet<Documento> Documentos => Set<Documento>();
         public DbSet<SolicitudDocumento> SolicitudesDocumentos => Set<SolicitudDocumento>();
+        public DbSet<SolicitudPuesto> SolicitudesPuestos => Set<SolicitudPuesto>();
+        public DbSet<SolicitudFirma> SolicitudesFirmas => Set<SolicitudFirma>();
+        public DbSet<Firma> Firmas => Set<Firma>();
+        public DbSet<FirmaHistorial> FirmasHistorial => Set<FirmaHistorial>();
+        public DbSet<FormatoArchivo> FormatosArchivos => Set<FormatoArchivo>();
+        public DbSet<ConfiguracionDocumento> ConfiguracionesDocumentos => Set<ConfiguracionDocumento>();
         public DbSet<Requisito> Requisitos => Set<Requisito>();
         public DbSet<Proceso> Procesos => Set<Proceso>();
         public DbSet<SubProceso> SubProcesos => Set<SubProceso>();

@@ -84,3 +84,10 @@ El proyecto incluye utilidades para verificar el estado de la base de datos y la
 # Ejecutar consulta SQL de verificación desde la consola
 node frontend/scripts/db-query.js "SELECT @@VERSION AS Version, DB_NAME() AS CurrentDB"
 ```
+
+---
+
+## 📋 Cumplimiento Normativo (ISO 9001:2015)
+
+La trazabilidad de cómo cada módulo y proceso de **iCalidad** cumple con las cláusulas de **ISO 9001:2015** (control de información documentada, revisión y aprobación, control de cambios y retención) se documenta en [`docs/cumplimiento-iso-9001.md`](docs/cumplimiento-iso-9001.md).
+

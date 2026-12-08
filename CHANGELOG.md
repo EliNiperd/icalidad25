@@ -8,8 +8,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Planned
-- Fase PD-2: Solicitudes de Documentos y Bandeja del Administrador (Módulo Poder Documental).
+- Fase PD-3: Almacenamiento Seguro de Binarios y Generación Asistida de PDF (Módulo Poder Documental).
 - Normalización de parámetros de paginación (`pageNumber`, `pageSize`) en catálogos Core existentes.
+
+## [1.10.0] - 2026-12-07
+
+### Added
+- **Módulo Poder Documental — Fase PD-2: Solicitudes de Documentos y Bandeja del Administrador**:
+  - **Backend (`.NET 9` & `EF Core`, sin Stored Procedures)**:
+    - Entidades y configuraciones Fluent API (`tb.UseSqlOutputClause(false)`) para `SolicitudDocumento` (`Doc_TSolicitud`), `Documento` (`Doc_TDocumento`, ignorando campo legado `Cancelado`), `SolicitudPuesto` (`Doc_RSolicitudPuesto`), `SolicitudFirma` (`Doc_RSolicitudFirma`), `Firma` (`Doc_TFirma`), `FirmaHistorial` (`Doc_TFirmaHistorial`), `FormatoArchivo` (`Doc_TFormatoArchivo`) y `ConfiguracionDocumento` (`Doc_TConfiguracionDocumento`).
+    - Servicio `ISolicitudService` / `SolicitudService` con gestión completa de los 4 tipos de solicitud (*Nuevo Documento*, *Inactivación*, *Modificación*, *Remisión*), foliado anual (`SOL-AAAA-NNNN`), bloqueo de doble solicitud activa sobre el mismo documento, enfoque híbrido de firmas (auto-asignación de Rol `10` *Revisión Forma* y Rol `11` *Revisión Técnica* según `TipoDocumento.IdRevisionTecnica`, con ajuste opcional por el Administrador al aprobar), archivado en `Doc_TFirmaHistorial` en modificaciones, baja controlada en `IdEstatusDocumento = 7` respaldando `IdEstatusDocumentoAnterior`, remisión configurable mediante `AutoAprobarRemision`, rechazo con columna dedicada `MotivoRechazo` preservando `Observacion`, y notificaciones por correo vía `IEmailService` (MailKit).
+    - Controlador REST `SolicitudesController` en `/api/documentos/solicitudes` protegido con `[Authorize]` y validación estricta de roles (`IdRol = 7` para Mis Solicitudes/Alta; `IdRol = 2` para Bandeja Admin/Aprobación/Rechazo/Configuración).
+  - **Pruebas Unitarias (`xUnit`)**:
+    - `SolicitudServiceTests` con 10 casos de prueba cubriendo alta híbrida con/sin revisión técnica, validaciones de firmas, aprobación con ajuste de firmantes, modificación con archivado de historial, inactivación a Baja, remisión manual y auto-aprobada, rechazo con motivo obligatorio preservando observación, bloqueo de doble solicitud activa y control estricto de roles/propiedad (**69/69** pruebas en verde).
+  - **Frontend (`Next.js 16` & `Tailwind CSS v4`)**:
+    - Rutas `/icalidad/documentos/solicitudes` (*Mis Solicitudes*), `/icalidad/documentos/solicitudes/create` (*Nueva Solicitud* con soporte `?tipo=1|2|3|4`) y `/icalidad/documentos/solicitudes/admin` (*Solicitudes por Atender - Admin*).
+    - Capa de datos Server Actions (`frontend/lib/data/solicitudes.ts`) y tipos (`frontend/lib/schemas/solicitud.ts`) vía `apiFetch`.
+    - Componentes modulares bajo `frontend/app/ui/documentos/solicitudes/`: filtros URL, badges de tipo/estatus compatibles con Dark Mode, modal de detalle con ajuste de firmantes y rechazo obligatorio, formulario dinámico por tipo de solicitud y switch de configuración `AutoAprobarRemision` en la bandeja del Administrador.
+  - **Base de Datos y Documentación Normativa**:
+    - Scripts SQL idempotentes `docs/sql/pd-2-solicitudes.sql` (columnas `MotivoRechazo` y `AutoAprobarRemision`) y `docs/sql/pd-2-menu-solicitudes.sql` (rutas en `Gen_TMenu`).
+    - Matriz viva de cumplimiento normativo ISO 9001:2015 en `docs/cumplimiento-iso-9001.md` enlazada desde `README.md` y `docs/planes/poder-documental.md`.
 
 ## [1.9.0] - 2026-11-27
 

@@ -16,6 +16,7 @@ namespace iCalidad.Application
             services.AddScoped<IEmpleadoService, EmpleadoService>();
             services.AddScoped<INormativaService, NormativaService>();
             services.AddScoped<ITipoDocumentoService, TipoDocumentoService>();
+            services.AddScoped<ISolicitudService, SolicitudService>();
             services.AddScoped<IRequisitoService, RequisitoService>();
             services.AddScoped<IProcesoService, ProcesoService>();
             return services;

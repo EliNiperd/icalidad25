@@ -17,6 +17,12 @@ namespace iCalidad.Application.Common.Interfaces
         DbSet<TipoDocumento> TiposDocumentos { get; }
         DbSet<Documento> Documentos { get; }
         DbSet<SolicitudDocumento> SolicitudesDocumentos { get; }
+        DbSet<SolicitudPuesto> SolicitudesPuestos { get; }
+        DbSet<SolicitudFirma> SolicitudesFirmas { get; }
+        DbSet<Firma> Firmas { get; }
+        DbSet<FirmaHistorial> FirmasHistorial { get; }
+        DbSet<FormatoArchivo> FormatosArchivos { get; }
+        DbSet<ConfiguracionDocumento> ConfiguracionesDocumentos { get; }
         DbSet<Requisito> Requisitos { get; }
         DbSet<Proceso> Procesos { get; }
         DbSet<SubProceso> SubProcesos { get; }
