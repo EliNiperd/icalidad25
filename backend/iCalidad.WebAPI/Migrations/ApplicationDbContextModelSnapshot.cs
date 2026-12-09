@@ -22,6 +22,31 @@ namespace iCalidad.WebAPI.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("iCalidad.Domain.Entities.ConfiguracionDocumento", b =>
+                {
+                    b.Property<int>("IdConfiguracionDocumento")
+                        .HasColumnType("int")
+                        .HasColumnName("IdConfiguracionDocumento");
+
+                    b.Property<bool>("AutoAprobarRemision")
+                        .HasColumnType("bit")
+                        .HasColumnName("AutoAprobarRemision");
+
+                    b.Property<int?>("CalificacionAprobatoria")
+                        .HasColumnType("int")
+                        .HasColumnName("CalificacionAprobatoria");
+
+                    b.Property<int?>("VigenciaDocumento")
+                        .HasColumnType("int")
+                        .HasColumnName("VigenciaDocumento");
+
+                    b.HasKey("IdConfiguracionDocumento");
+
+                    b.ToTable("Doc_TConfiguracionDocumento", (string)null);
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("iCalidad.Domain.Entities.Departamento", b =>
                 {
                     b.Property<int>("IdDepartamento")
@@ -80,6 +105,124 @@ namespace iCalidad.WebAPI.Migrations
                     b.HasIndex("IdGerencia");
 
                     b.ToTable("Gen_TDepartamento", (string)null);
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("iCalidad.Domain.Entities.Documento", b =>
+                {
+                    b.Property<int>("IdDocumento")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("IdDocumento");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdDocumento"));
+
+                    b.Property<int?>("AplicaExamen")
+                        .HasColumnType("int")
+                        .HasColumnName("AplicaExamen");
+
+                    b.Property<string>("CodigoManual")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("CodigoManual");
+
+                    b.Property<DateTime?>("FechaActualiza")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("FechaActualiza");
+
+                    b.Property<DateTime?>("FechaAltaDocumento")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("FechaAltaDocumento");
+
+                    b.Property<DateTime?>("FechaAplicacion")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("FechaAplicacion");
+
+                    b.Property<DateTime?>("FechaDistribucion")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("FechaDistribucion");
+
+                    b.Property<DateTime?>("FechaProgramada")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("FechaProgramada");
+
+                    b.Property<DateTime?>("FechaReemision")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("FechaReemision");
+
+                    b.Property<DateTime?>("FechaRevision")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("FechaRevision");
+
+                    b.Property<int?>("IdDepartamento")
+                        .HasColumnType("int")
+                        .HasColumnName("IdDepartamento");
+
+                    b.Property<int?>("IdDocReferencia")
+                        .HasColumnType("int")
+                        .HasColumnName("IdDocReferencia");
+
+                    b.Property<int?>("IdDocumentoAnterior")
+                        .HasColumnType("int")
+                        .HasColumnName("IdDocumentoAnterior");
+
+                    b.Property<int?>("IdEmpleado")
+                        .HasColumnType("int")
+                        .HasColumnName("IdEmpleado");
+
+                    b.Property<int?>("IdEmpleadoActualiza")
+                        .HasColumnType("int")
+                        .HasColumnName("IdEmpleadoActualiza");
+
+                    b.Property<int?>("IdEmpleadoAlta")
+                        .HasColumnType("int")
+                        .HasColumnName("IdEmpleadoAlta");
+
+                    b.Property<int?>("IdEstatusDocumento")
+                        .HasColumnType("int")
+                        .HasColumnName("IdEstatusDocumento");
+
+                    b.Property<int?>("IdEstatusDocumentoAnterior")
+                        .HasColumnType("int")
+                        .HasColumnName("IdEstatusDocumentoAnterior");
+
+                    b.Property<int?>("IdFormatoArchivo")
+                        .HasColumnType("int")
+                        .HasColumnName("IdFormatoArchivo");
+
+                    b.Property<int?>("IdNormativa")
+                        .HasColumnType("int")
+                        .HasColumnName("IdNormativa");
+
+                    b.Property<string>("IdProceso")
+                        .HasColumnType("xml")
+                        .HasColumnName("IdProceso");
+
+                    b.Property<int?>("IdPuesto")
+                        .HasColumnType("int")
+                        .HasColumnName("IdPuesto");
+
+                    b.Property<int?>("IdTipoDocumento")
+                        .HasColumnType("int")
+                        .HasColumnName("IdTipoDocumento");
+
+                    b.Property<string>("NombreDocumento")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("NombreDocumento");
+
+                    b.Property<int?>("NumeroDocumento")
+                        .HasColumnType("int")
+                        .HasColumnName("NumeroDocumento");
+
+                    b.Property<int?>("RevisionDocumento")
+                        .HasColumnType("int")
+                        .HasColumnName("RevisionDocumento");
+
+                    b.HasKey("IdDocumento");
+
+                    b.ToTable("Doc_TDocumento", (string)null);
 
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
@@ -172,6 +315,152 @@ namespace iCalidad.WebAPI.Migrations
                     b.HasIndex("IdRol");
 
                     b.ToTable("Gen_REmpleadoRol", (string)null);
+                });
+
+            modelBuilder.Entity("iCalidad.Domain.Entities.Firma", b =>
+                {
+                    b.Property<int>("IdTFirma")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("IdTFirma");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdTFirma"));
+
+                    b.Property<int?>("Aceptado")
+                        .HasColumnType("int")
+                        .HasColumnName("Aceptado");
+
+                    b.Property<string>("ComentarioRechazo")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("ComentarioRechazo");
+
+                    b.Property<int?>("CuentaFirma")
+                        .HasColumnType("int")
+                        .HasColumnName("CuentaFirma");
+
+                    b.Property<DateTime?>("FechaAsignada")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("FechaAsignada");
+
+                    b.Property<DateTime?>("FechaFirma")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("FechaFirma");
+
+                    b.Property<string>("FirmaCodigo")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("Firma");
+
+                    b.Property<int?>("IdActividadFirma")
+                        .HasColumnType("int")
+                        .HasColumnName("IdActividadFirma");
+
+                    b.Property<int?>("IdDocumento")
+                        .HasColumnType("int")
+                        .HasColumnName("IdDocumento");
+
+                    b.Property<int?>("IdEmpleado")
+                        .HasColumnType("int")
+                        .HasColumnName("IdEmpleado");
+
+                    b.HasKey("IdTFirma");
+
+                    b.ToTable("Doc_TFirma", (string)null);
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("iCalidad.Domain.Entities.FirmaHistorial", b =>
+                {
+                    b.Property<int>("IdTFirma")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("IdTFirma");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdTFirma"));
+
+                    b.Property<int?>("Aceptado")
+                        .HasColumnType("int")
+                        .HasColumnName("Aceptado");
+
+                    b.Property<string>("ComentarioRechazo")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("ComentarioRechazo");
+
+                    b.Property<int?>("CuentaFirma")
+                        .HasColumnType("int")
+                        .HasColumnName("CuentaFirma");
+
+                    b.Property<DateTime?>("FechaAsignada")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("FechaAsignada");
+
+                    b.Property<DateTime?>("FechaFirma")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("FechaFirma");
+
+                    b.Property<string>("FirmaCodigo")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("Firma");
+
+                    b.Property<int?>("IdActividadFirma")
+                        .HasColumnType("int")
+                        .HasColumnName("IdActividadFirma");
+
+                    b.Property<int?>("IdDocumento")
+                        .HasColumnType("int")
+                        .HasColumnName("IdDocumento");
+
+                    b.Property<int?>("IdEmpleado")
+                        .HasColumnType("int")
+                        .HasColumnName("IdEmpleado");
+
+                    b.Property<string>("NombreEmpleado")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("NombreEmpleado");
+
+                    b.Property<int?>("RevisionDocumento")
+                        .HasColumnType("int")
+                        .HasColumnName("RevisionDocumento");
+
+                    b.HasKey("IdTFirma");
+
+                    b.ToTable("Doc_TFirmaHistorial", (string)null);
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("iCalidad.Domain.Entities.FormatoArchivo", b =>
+                {
+                    b.Property<int>("IdFormatoArchivo")
+                        .HasColumnType("int")
+                        .HasColumnName("IdFormatoArchivo");
+
+                    b.Property<string>("Extension")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("Extension");
+
+                    b.Property<bool?>("IdEstatusFormatoArchivo")
+                        .HasColumnType("bit")
+                        .HasColumnName("IdEstatusFormatoArchivo");
+
+                    b.Property<string>("Imagen")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("Imagen");
+
+                    b.Property<string>("NombreFormatoArchivo")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("NombreFormatoArchivo");
+
+                    b.HasKey("IdFormatoArchivo", "Extension");
+
+                    b.ToTable("Doc_TFormatoArchivo", (string)null);
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
             modelBuilder.Entity("iCalidad.Domain.Entities.Gerencia", b =>
@@ -535,6 +824,166 @@ namespace iCalidad.WebAPI.Migrations
                     b.ToTable("Gen_TRol", (string)null);
                 });
 
+            modelBuilder.Entity("iCalidad.Domain.Entities.SolicitudDocumento", b =>
+                {
+                    b.Property<int>("IdSolicitud")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("IdSolicitud");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdSolicitud"));
+
+                    b.Property<int?>("AplicaExamen")
+                        .HasColumnType("int")
+                        .HasColumnName("AplicaExamen");
+
+                    b.Property<string>("CodigoManual")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("CodigoManual");
+
+                    b.Property<DateTime?>("FechaAlta")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("FechaAlta");
+
+                    b.Property<DateTime?>("FechaAutorizacion")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("FechaAutorizacion");
+
+                    b.Property<int?>("IdDepartamento")
+                        .HasColumnType("int")
+                        .HasColumnName("IdDepartamento");
+
+                    b.Property<int?>("IdDocReferencia")
+                        .HasColumnType("int")
+                        .HasColumnName("IdDocReferencia");
+
+                    b.Property<int?>("IdDocumento")
+                        .HasColumnType("int")
+                        .HasColumnName("IdDocumento");
+
+                    b.Property<int?>("IdEmpleado")
+                        .HasColumnType("int")
+                        .HasColumnName("IdEmpleado");
+
+                    b.Property<int?>("IdEmpleadoAutorizo")
+                        .HasColumnType("int")
+                        .HasColumnName("IdEmpleadoAutorizo");
+
+                    b.Property<int?>("IdEmpleadoSolicitante")
+                        .HasColumnType("int")
+                        .HasColumnName("IdEmpleadoSolicitante");
+
+                    b.Property<int?>("IdEstatusSolicitud")
+                        .HasColumnType("int")
+                        .HasColumnName("IdEstatusSolicitud");
+
+                    b.Property<int?>("IdFormatoArchivo")
+                        .HasColumnType("int")
+                        .HasColumnName("IdFormatoArchivo");
+
+                    b.Property<int?>("IdNormativa")
+                        .HasColumnType("int")
+                        .HasColumnName("IdNormativa");
+
+                    b.Property<string>("IdProceso")
+                        .HasColumnType("xml")
+                        .HasColumnName("IdProceso");
+
+                    b.Property<int?>("IdPuesto")
+                        .HasColumnType("int")
+                        .HasColumnName("IdPuesto");
+
+                    b.Property<int?>("IdRequisito")
+                        .HasColumnType("int")
+                        .HasColumnName("IdRequisito");
+
+                    b.Property<int?>("IdTipoDocumento")
+                        .HasColumnType("int")
+                        .HasColumnName("IdTipoDocumento");
+
+                    b.Property<int?>("IdTipoSolicitud")
+                        .HasColumnType("int")
+                        .HasColumnName("IdTipoSolicitud");
+
+                    b.Property<string>("MotivoRechazo")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("MotivoRechazo");
+
+                    b.Property<string>("NombreDocumento")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("NombreDocumento");
+
+                    b.Property<int?>("NumeroSolicitud")
+                        .HasColumnType("int")
+                        .HasColumnName("NumeroSolicitud");
+
+                    b.Property<string>("Observacion")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("Observacion");
+
+                    b.Property<int?>("Revision")
+                        .HasColumnType("int")
+                        .HasColumnName("Revision");
+
+                    b.HasKey("IdSolicitud");
+
+                    b.ToTable("Doc_TSolicitud", (string)null);
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("iCalidad.Domain.Entities.SolicitudFirma", b =>
+                {
+                    b.Property<int>("IdPropuestaFirma")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("IdPropuestaFirma");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdPropuestaFirma"));
+
+                    b.Property<int?>("Cuenta")
+                        .HasColumnType("int")
+                        .HasColumnName("Cuenta");
+
+                    b.Property<int?>("IdActividadFirma")
+                        .HasColumnType("int")
+                        .HasColumnName("IdActividadFirma");
+
+                    b.Property<int?>("IdEmpleado")
+                        .HasColumnType("int")
+                        .HasColumnName("IdEmpleado");
+
+                    b.Property<int?>("IdSolicitud")
+                        .HasColumnType("int")
+                        .HasColumnName("IdSolicitud");
+
+                    b.HasKey("IdPropuestaFirma");
+
+                    b.ToTable("Doc_RSolicitudFirma", (string)null);
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("iCalidad.Domain.Entities.SolicitudPuesto", b =>
+                {
+                    b.Property<int>("IdSolicitud")
+                        .HasColumnType("int")
+                        .HasColumnName("IdSolicitud");
+
+                    b.Property<int>("IdPuesto")
+                        .HasColumnType("int")
+                        .HasColumnName("IdPuesto");
+
+                    b.HasKey("IdSolicitud", "IdPuesto");
+
+                    b.ToTable("Doc_RSolicitudPuesto", (string)null);
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("iCalidad.Domain.Entities.SubProceso", b =>
                 {
                     b.Property<int>("IdSubProceso")
@@ -579,6 +1028,100 @@ namespace iCalidad.WebAPI.Migrations
                     b.HasIndex("IdProceso");
 
                     b.ToTable("Gen_RProcesoSubProceso", (string)null);
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("iCalidad.Domain.Entities.TipoDocumento", b =>
+                {
+                    b.Property<int>("IdTipoDocumento")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("IdTipoDocumento");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdTipoDocumento"));
+
+                    b.Property<string>("ClaveTipoDocumento")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("ClaveTipoDocumento");
+
+                    b.Property<bool?>("CodigoDependiente")
+                        .HasColumnType("bit")
+                        .HasColumnName("CodigoDependiente");
+
+                    b.Property<bool?>("CodigoLibre")
+                        .HasColumnType("bit")
+                        .HasColumnName("CodigoLibre");
+
+                    b.Property<bool?>("CodigoPadre")
+                        .HasColumnType("bit")
+                        .HasColumnName("CodigoPadre");
+
+                    b.Property<bool?>("DocumentoEsp")
+                        .HasColumnType("bit")
+                        .HasColumnName("DocumentoEsp");
+
+                    b.Property<bool?>("DocumentoExterno")
+                        .HasColumnType("bit")
+                        .HasColumnName("DocumentoExterno");
+
+                    b.Property<DateTime?>("FechaActualiza")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("FechaActualiza");
+
+                    b.Property<DateTime?>("FechaAlta")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("FechaAlta");
+
+                    b.Property<bool?>("GuardarComo")
+                        .HasColumnType("bit")
+                        .HasColumnName("GuardarComo");
+
+                    b.Property<int?>("IdEmpleadoActualiza")
+                        .HasColumnType("int")
+                        .HasColumnName("IdEmpleadoActualiza");
+
+                    b.Property<int?>("IdEmpleadoAlta")
+                        .HasColumnType("int")
+                        .HasColumnName("IdEmpleadoAlta");
+
+                    b.Property<bool?>("IdEstatusTipoDocumento")
+                        .HasColumnType("bit")
+                        .HasColumnName("IdEstatusTipoDocumento");
+
+                    b.Property<int?>("IdRevisionTecnica")
+                        .HasColumnType("int")
+                        .HasColumnName("IdRevisionTecnica");
+
+                    b.Property<bool?>("Imprimir")
+                        .HasColumnType("bit")
+                        .HasColumnName("Imprimir");
+
+                    b.Property<string>("NombreTipoDocumento")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("NombreTipoDocumento");
+
+                    b.Property<int?>("NumeroRevisionInicial")
+                        .HasColumnType("int")
+                        .HasColumnName("NumeroRevisionInicial");
+
+                    b.Property<bool?>("Proceso")
+                        .HasColumnType("bit")
+                        .HasColumnName("Proceso");
+
+                    b.Property<bool?>("Registro")
+                        .HasColumnType("bit")
+                        .HasColumnName("Registro");
+
+                    b.Property<int?>("TiempoRevisionLimite")
+                        .HasColumnType("int")
+                        .HasColumnName("TiempoRevisionLimite");
+
+                    b.HasKey("IdTipoDocumento");
+
+                    b.ToTable("Doc_TTipoDocumento", (string)null);
 
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });

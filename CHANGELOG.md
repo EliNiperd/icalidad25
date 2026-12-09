@@ -26,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Capa de datos Server Actions (`frontend/lib/data/solicitudes.ts`) y tipos (`frontend/lib/schemas/solicitud.ts`) vía `apiFetch`.
     - Componentes modulares bajo `frontend/app/ui/documentos/solicitudes/`: filtros URL, badges de tipo/estatus compatibles con Dark Mode, modal de detalle con ajuste de firmantes y rechazo obligatorio, formulario dinámico por tipo de solicitud y switch de configuración `AutoAprobarRemision` en la bandeja del Administrador.
   - **Base de Datos y Documentación Normativa**:
-    - Migración EF Core idempotente `20261209180000_Pd2SolicitudesSchemaAndMenu` (y scripts SQL equivalentes `docs/sql/pd-2-solicitudes.sql` y `docs/sql/pd-2-menu-solicitudes.sql`) para columnas `MotivoRechazo` y `AutoAprobarRemision`, reubicación de opciones bajo el árbol moderno de Poder Documental (`IdMenuPadre = 150`) e iconos `lucide-react`.
+    - Migración EF Core idempotente `20261209181340_Pd2SolicitudesSchemaAndMenu` (y scripts SQL equivalentes `docs/sql/pd-2-solicitudes.sql` y `docs/sql/pd-2-menu-solicitudes.sql`) para columnas `MotivoRechazo` y `AutoAprobarRemision`, reubicación de opciones bajo el árbol moderno de Poder Documental (`IdMenuPadre = 150`) e iconos `lucide-react`.
     - Mejora en `MenuService` (+ `MenuServiceTests`, **67/67** pruebas en verde) para incluir automáticamente nodos padre activos del árbol de menú cuando el usuario tiene acceso por rol a un submenú.
     - Matriz viva de cumplimiento normativo ISO 9001:2015 en `docs/cumplimiento-iso-9001.md` enlazada desde `README.md` y `docs/planes/poder-documental.md`.
 
