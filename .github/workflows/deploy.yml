@@ -62,7 +62,8 @@ jobs:
             docker stop icalidad-nginx icalidad-frontend icalidad-backend icalidad || true
             docker rm icalidad-nginx icalidad-frontend icalidad-backend icalidad || true
 
-            # Descargar nuevas imágenes
+            # Iniciar sesión en GHCR y descargar nuevas imágenes
+            echo "${{ secrets.GHCR_TOKEN }}" | docker login ghcr.io -u ${{ github.repository_owner }} --password-stdin
             docker pull $BACKEND_IMAGE
             docker pull $FRONTEND_IMAGE
             docker pull $NGINX_IMAGE
@@ -110,7 +111,7 @@ jobs:
               --add-host icalidad-frontend:172.23.0.3 \
               --add-host icalidad-backend:172.23.0.2 \
               --restart unless-stopped \
-              -p 8084:80 \
+              -p 127.0.0.1:8084:80 \
               $NGINX_IMAGE
 
             docker image prune -f
