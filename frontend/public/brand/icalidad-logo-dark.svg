@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 128" fill="none">
+  <defs>
+    <linearGradient id="ic-dark-shield" x1="16" y1="112" x2="112" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="55%" stop-color="#14C9CE"/>
+      <stop offset="100%" stop-color="#5EEAD4"/>
+    </linearGradient>
+    <linearGradient id="ic-dark-check" x1="34" y1="96" x2="118" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="50%" stop-color="#22D3EE"/>
+      <stop offset="100%" stop-color="#99F6E4"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Emblem -->
+  <g transform="translate(8, 4) scale(0.94)">
+    <path
+      d="M72.5 24.2
+         L76.5 16.8
+         L83.2 19.6
+         L81.4 27.0
+         L85.8 29.2
+         L91.6 24.2
+         L96.6 29.4
+         L91.8 35.4
+         L88.8 36.2
+         C83.2 33.4 77.6 29.8 72.5 24.2 Z"
+      fill="url(#ic-dark-shield)"
+    />
+    <path
+      d="M64 15
+         C52 25 36 30 22 32
+         C20.5 55 24.5 76 34.5 92.5
+         C43 106 54.5 114.5 64 119
+         C73.5 114.5 85 106 93.5 92.5
+         C101 80 105.5 64 106.5 47.5
+         L97.5 56
+         C95.8 70.5 91.2 82.8 84.5 92
+         C77.5 101.6 69.5 107.2 64 109.8
+         C58.5 107.2 50.5 101.6 43.5 92
+         C35 80.2 30.8 63 31.2 41
+         C43 38.6 54.5 34.2 64 26.5
+         C71.5 32.5 80.2 36.4 89.2 38.8
+         L96.5 31.8
+         C85.0 29.2 74 23.5 64 15 Z"
+      fill="url(#ic-dark-shield)"
+    />
+    <path
+      d="M28.5 40 L42 49 L19.5 84.5 L42 99"
+      stroke="url(#ic-dark-shield)"
+      stroke-width="3.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <circle cx="42" cy="49" r="5.8" fill="#5EEAD4"/>
+    <circle cx="19.5" cy="84.5" r="5.6" fill="#7DD3FC"/>
+    <circle cx="64" cy="44" r="6.8" fill="#FFFFFF"/>
+    <path
+      d="M57.6 56.5 C57.6 55.2 58.6 54.2 59.9 54.2 H68.1 C69.4 54.2 70.4 55.2 70.4 56.5 V70.5 L64 77.2 L57.6 70.5 Z"
+      fill="#FFFFFF"
+    />
+    <path
+      d="M39.5 67.5
+         C44.5 66.2 49.5 68.5 54 73.2
+         L64 83.8
+         L102 41.5
+         C108.5 34.5 115.5 28.2 121.5 24.5
+         C117 31 111.5 39 105.5 47.5
+         L67.8 97.5
+         C65.8 100.1 62.2 100.1 60.2 97.5
+         L43.5 76.2
+         C41.5 73.6 39.8 70.6 39.5 67.5 Z"
+      fill="url(#ic-dark-check)"
+    />
+  </g>
+
+  <!-- Wordmark -->
+  <text
+    x="136"
+    y="76"
+    font-family="'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif"
+    font-size="68"
+    font-weight="700"
+    letter-spacing="-2"
+  >
+    <tspan fill="#22D3EE">i</tspan><tspan fill="#FFFFFF">Calidad</tspan>
+  </text>
+  <text
+    x="162"
+    y="102"
+    font-family="'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif"
+    font-size="17"
+    font-weight="700"
+    letter-spacing="5.5"
+    fill="#CBD5E1"
+  >SOFTWARE SUITE</text>
+</svg>

@@ -11,6 +11,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fase PD-3: Almacenamiento Seguro de Binarios y Generación Asistida de PDF (Módulo Poder Documental).
 - Normalización de parámetros de paginación (`pageNumber`, `pageSize`) en catálogos Core existentes.
 
+## [1.10.1] - 2026-12-10
+
+### Changed
+- **Identidad Visual y Activos de Marca (`iCalidad Software Suite`)**:
+  - **Iconos de aplicación y Favicon (`Next.js App Router`)**:
+    - Sustitución de `frontend/app/favicon.ico` por versión multi-resolución (`16`, `32`, `48`, `64`, `256` px).
+    - Adición de `frontend/app/icon.svg` (favicon vectorial) y `frontend/app/apple-icon.png` (`180x180`).
+  - **Activos vectoriales y rasterizados (`frontend/public/brand/`)**:
+    - Generación de isotipo (`icalidad-mark`), App Icon (`icalidad-app-icon`) y logotipos horizontales claro/oscuro (`icalidad-logo`, `icalidad-logo-dark`) en formatos `.svg` y `.png` con transparencia.
+  - **Componentes UI**:
+    - Actualización de `BrandLogo` con el nuevo emblema vectorial (escudo, engrane, nodos de red, `i` y palomita), variantes `inverted` y `compact`, y tipografía con acento turquesa.
+    - Integración de `BrandLogo` en el encabezado del menú lateral (`SideMenu`) para estados expandido y colapsado.
+
 ## [1.10.0] - 2026-12-07
 
 ### Added

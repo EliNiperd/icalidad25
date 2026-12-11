@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { MenuItem } from '@/lib/utils/menu-builder';
 import * as LucideIcons from 'lucide-react';
+import { BrandLogo } from '@/app/components/BrandLogo';
 
 interface SideMenuProps {
   menuItems: MenuItem[];
@@ -13,11 +14,11 @@ interface SideMenuProps {
 const getLucideIcon = (iconName: string | undefined) => {
   if (!iconName) return null;
   const IconComponent = (LucideIcons as any)[iconName];
-  
+
   return IconComponent ? <IconComponent className="h-5 w-5" /> : null;
 };
 
-const MenuItemComponent: React.FC<{ 
+const MenuItemComponent: React.FC<{
   item: MenuItem;
   isCollapsed: boolean;
 }> = ({ item, isCollapsed }) => {
@@ -26,7 +27,7 @@ const MenuItemComponent: React.FC<{
   const hasSubMenus = item.subMenus && item.subMenus?.length > 0;
   const Icon = getLucideIcon(item.icono);
   const DefaultIcon = <LucideIcons.FileText className="h-5 w-5" />;
-  
+
   const isActive = item.ruta && pathname === item.ruta;
   const hasActiveSubmenu = hasSubMenus && item.subMenus?.some(
     subItem => subItem.ruta && pathname === subItem.ruta
@@ -55,9 +56,8 @@ const MenuItemComponent: React.FC<{
       </span>
       {!isCollapsed && hasSubMenus && (
         <LucideIcons.ChevronRight
-          className={`h-4 w-4 transition-transform duration-200 ${
-            isOpen ? 'rotate-90' : ''
-          } ${isActive ? 'text-white' : 'text-text-secondary'}`}
+          className={`h-4 w-4 transition-transform duration-200 ${isOpen ? 'rotate-90' : ''
+            } ${isActive ? 'text-white' : 'text-text-secondary'}`}
         />
       )}
     </>
@@ -68,9 +68,8 @@ const MenuItemComponent: React.FC<{
       {hasSubMenus ? (
         <div
           onClick={toggleSubMenu}
-          className={`${baseClasses} ${activeClasses} ${hoverClasses} ${textClasses} cursor-pointer ${
-            isCollapsed ? 'justify-center' : ''
-          }`}
+          className={`${baseClasses} ${activeClasses} ${hoverClasses} ${textClasses} cursor-pointer ${isCollapsed ? 'justify-center' : ''
+            }`}
           title={isCollapsed ? item.nombre : undefined}
         >
           {renderContent()}
@@ -78,18 +77,16 @@ const MenuItemComponent: React.FC<{
       ) : item.ruta ? (
         <Link
           href={item.ruta}
-          className={`${baseClasses} ${activeClasses} ${hoverClasses} ${textClasses} ${
-            isCollapsed ? 'justify-center' : ''
-          }`}
+          className={`${baseClasses} ${activeClasses} ${hoverClasses} ${textClasses} ${isCollapsed ? 'justify-center' : ''
+            }`}
           title={isCollapsed ? item.nombre : undefined}
         >
           {renderContent()}
         </Link>
       ) : (
-        <div 
-          className={`${baseClasses} text-text-secondary cursor-not-allowed opacity-60 ${
-            isCollapsed ? 'justify-center' : ''
-          }`}
+        <div
+          className={`${baseClasses} text-text-secondary cursor-not-allowed opacity-60 ${isCollapsed ? 'justify-center' : ''
+            }`}
           title={isCollapsed ? item.nombre : undefined}
         >
           {renderContent()}
@@ -111,28 +108,18 @@ const SideMenu: React.FC<SideMenuProps> = ({ menuItems }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   return (
-    <aside 
-      className={`${
-        isCollapsed ? 'w-20' : 'w-64'
-      } h-screen flex flex-col bg-bg-secondary border-r-2 border-border-default shadow-xl transition-all duration-300 overflow-hidden`}
+    <aside
+      className={`${isCollapsed ? 'w-20' : 'w-64'
+        } h-screen flex flex-col bg-bg-secondary border-r-2 border-border-default shadow-xl transition-all duration-300 overflow-hidden`}
     >
       <div className="flex flex-col h-full">
         {/* Header del menú */}
-        <div className={`p-4 pb-4 border-b-2 border-border-default shrink-0 ${isCollapsed ? 'text-center' : ''}`}>
-          {!isCollapsed ? (
-            <>
-              <h2 className="text-2xl font-bold text-primary-600">
-                iCalidad
-              </h2>
-              <p className="text-xs text-text-secondary mt-1">
-                Sistema de Gestión
-              </p>
-            </>
-          ) : (
-            <h2 className="text-2xl font-bold text-primary-600">
-              iC
-            </h2>
-          )}
+        <div className={`p-4 pb-4 border-b-2 border-border-default shrink-0 flex items-center ${isCollapsed ? 'justify-center' : ''}`}>
+          <BrandLogo
+            compact={isCollapsed}
+            showSubtitle={!isCollapsed}
+            iconClassName={isCollapsed ? 'size-9' : 'size-10'}
+          />
         </div>
 
         {/* Botón de colapsar/expandir */}
