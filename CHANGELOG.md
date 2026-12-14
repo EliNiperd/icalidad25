@@ -12,6 +12,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Integración de pruebas E2E con **Playwright** para cubrir flujos críticos de seguridad y navegación en el frontend (login, rutas protegidas, menú por rol y ciclo de solicitudes).
 - Normalización de parámetros de paginación (`pageNumber`, `pageSize`) en catálogos Core existentes.
 
+## [1.10.3] - 2026-12-14
+
+### Fixed
+- **Bucle infinito `ERR_TOO_MANY_REDIRECTS` al expirar JWT de sesión**:
+  - Unificación de la configuración de sesión (`useSecureCookies`, `session`, `callbacks.jwt` y `callbacks.session`) en `frontend/auth.config.ts` como única fuente de verdad compartida entre el borde (`proxy.ts`) y `auth.ts`.
+  - Nueva utilidad pura `frontend/lib/utils/jwt.ts` (`decodeJwtExp`, `isJwtExpired`, `isSessionTokenExpired`) que valida tanto `customExp` como el claim `exp` del JWT del backend `.NET`.
+  - Limpieza automática de cookies residuales de sesión (`authjs.session-token` / `__Secure-authjs.session-token`) en `frontend/proxy.ts` cuando la sesión ha expirado.
+
+### Changed
+- **Migración de `frontend/middleware.ts` a `frontend/proxy.ts`**:
+  - Adopción de la convención oficial `proxy.ts` de Next.js 16, eliminando la advertencia de deprecación de `middleware` en compilación.
+- **Pruebas Unitarias (`Vitest`)**:
+  - Nuevas pruebas en `frontend/lib/utils/jwt.test.ts` y ampliación de `frontend/__tests__/auth.config.test.ts` cubriendo expiración de `customExp`, expiración de JWT del backend y sesiones incompletas (**29/29** pruebas en verde).
+
 ## [1.10.2] - 2026-12-14
 
 ### Added
