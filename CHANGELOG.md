@@ -9,7 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Planned
 - Fase PD-3: Almacenamiento Seguro de Binarios y Generación Asistida de PDF (Módulo Poder Documental).
+- Integración de pruebas E2E con **Playwright** para cubrir flujos críticos de seguridad y navegación en el frontend (login, rutas protegidas, menú por rol y ciclo de solicitudes).
 - Normalización de parámetros de paginación (`pageNumber`, `pageSize`) en catálogos Core existentes.
+
+## [1.10.2] - 2026-12-14
+
+### Added
+- **Pruebas Unitarias en Frontend (`Vitest`)**:
+  - Configuración de `vitest` (`frontend/vitest.config.mts`) con scripts `pnpm test` y `pnpm test:watch`.
+  - Suite inicial enfocada en seguridad y lógica crítica: protección de rutas y redirecciones (`__tests__/auth.config.test.ts`), propagación JWT y manejo de errores en `apiFetch` (`lib/api-client.test.ts`), árbol jerárquico de menú (`lib/utils/menu-builder.test.ts`) y esquemas Zod de autenticación y tipos de documento (`lib/schemas/schemas.test.ts`) (**19/19** pruebas en verde).
 
 ## [1.10.1] - 2026-12-10
 
