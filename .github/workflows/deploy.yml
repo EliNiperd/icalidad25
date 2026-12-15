@@ -3,6 +3,13 @@ name: Deploy to VPS
 on:
   push:
     branches: [ "main" ]
+  workflow_dispatch:
+    inputs:
+      force_rebuild_all:
+        description: "Forzar rebuild de las 3 imágenes (backend, frontend, nginx)"
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   deploy:
@@ -13,105 +20,174 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Detect changed services
+        id: changes
+        run: |
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          echo "owner=$OWNER" >> $GITHUB_OUTPUT
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force_rebuild_all }}" = "true" ]; then
+            echo "backend=true" >> $GITHUB_OUTPUT
+            echo "frontend=true" >> $GITHUB_OUTPUT
+            echo "nginx=true" >> $GITHUB_OUTPUT
+            echo ">>> Rebuild forzado de todos los servicios."
+            exit 0
+          fi
+
+          BEFORE="${{ github.event.before }}"
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "backend=true" >> $GITHUB_OUTPUT
+            echo "frontend=true" >> $GITHUB_OUTPUT
+            echo "nginx=true" >> $GITHUB_OUTPUT
+            echo ">>> Sin commit previo comparable: se construirán todos los servicios."
+            exit 0
+          fi
+
+          CHANGED=$(git diff --name-only "$BEFORE" "${{ github.sha }}")
+          echo "Archivos modificados:"
+          echo "$CHANGED"
+
+          echo "$CHANGED" | grep -qE '^backend/' && echo "backend=true" >> $GITHUB_OUTPUT || echo "backend=false" >> $GITHUB_OUTPUT
+          echo "$CHANGED" | grep -qE '^frontend/' && echo "frontend=true" >> $GITHUB_OUTPUT || echo "frontend=false" >> $GITHUB_OUTPUT
+          echo "$CHANGED" | grep -qE '^nginx/' && echo "nginx=true" >> $GITHUB_OUTPUT || echo "nginx=false" >> $GITHUB_OUTPUT
+
+      - name: Set up Docker Buildx
+        if: steps.changes.outputs.backend == 'true' || steps.changes.outputs.frontend == 'true' || steps.changes.outputs.nginx == 'true'
+        uses: docker/setup-buildx-action@v3
 
       - name: Login to GHCR
-        uses: docker/login-action@v2
+        if: steps.changes.outputs.backend == 'true' || steps.changes.outputs.frontend == 'true' || steps.changes.outputs.nginx == 'true'
+        uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GHCR_TOKEN }}
 
-      - name: Build and push Backend, Frontend & Nginx images
-        run: |
-          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
-          FRONTEND_IMAGE=ghcr.io/$OWNER/icalidad-frontend:latest
-          BACKEND_IMAGE=ghcr.io/$OWNER/icalidad-backend:latest
-          NGINX_IMAGE=ghcr.io/$OWNER/icalidad-nginx:latest
+      - name: Build and push Backend (.NET)
+        if: steps.changes.outputs.backend == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: ./backend/dockerfile
+          push: true
+          tags: ghcr.io/${{ steps.changes.outputs.owner }}/icalidad-backend:latest
+          cache-from: type=gha,scope=icalidad-backend
+          cache-to: type=gha,mode=max,scope=icalidad-backend
 
-          # Compilar y subir Backend .NET
-          docker build -t $BACKEND_IMAGE -f backend/dockerfile backend
-          docker push $BACKEND_IMAGE
+      - name: Build and push Frontend (Next.js)
+        if: steps.changes.outputs.frontend == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: ./frontend/dockerfile
+          push: true
+          tags: ghcr.io/${{ steps.changes.outputs.owner }}/icalidad-frontend:latest
+          cache-from: type=gha,scope=icalidad-frontend
+          cache-to: type=gha,mode=max,scope=icalidad-frontend
 
-          # Compilar y subir Frontend Next.js
-          docker build -t $FRONTEND_IMAGE -f frontend/dockerfile frontend
-          docker push $FRONTEND_IMAGE
-
-          # Compilar y subir Nginx Reverse Proxy
-          docker build -t $NGINX_IMAGE -f nginx/dockerfile nginx
-          docker push $NGINX_IMAGE
+      - name: Build and push Nginx Reverse Proxy
+        if: steps.changes.outputs.nginx == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: ./nginx
+          file: ./nginx/dockerfile
+          push: true
+          tags: ghcr.io/${{ steps.changes.outputs.owner }}/icalidad-nginx:latest
+          cache-from: type=gha,scope=icalidad-nginx
+          cache-to: type=gha,mode=max,scope=icalidad-nginx
 
       - name: Deploy on VPS
+        if: steps.changes.outputs.backend == 'true' || steps.changes.outputs.frontend == 'true' || steps.changes.outputs.nginx == 'true'
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
+            set -e
             cd /var/www/icalidad || true
 
-            OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
-            FRONTEND_IMAGE=ghcr.io/$OWNER/icalidad-frontend:latest
-            BACKEND_IMAGE=ghcr.io/$OWNER/icalidad-backend:latest
-            NGINX_IMAGE=ghcr.io/$OWNER/icalidad-nginx:latest
+            OWNER="${{ steps.changes.outputs.owner }}"
+            FRONTEND_IMAGE="ghcr.io/$OWNER/icalidad-frontend:latest"
+            BACKEND_IMAGE="ghcr.io/$OWNER/icalidad-backend:latest"
+            NGINX_IMAGE="ghcr.io/$OWNER/icalidad-nginx:latest"
+
+            DEPLOY_BACKEND="${{ steps.changes.outputs.backend }}"
+            DEPLOY_FRONTEND="${{ steps.changes.outputs.frontend }}"
+            DEPLOY_NGINX="${{ steps.changes.outputs.nginx }}"
 
             # Crear red privada con subred definida si no existe
             docker network create --subnet=172.23.0.0/16 icalidad-net || true
 
-            # Detener contenedores anteriores
-            docker stop icalidad-nginx icalidad-frontend icalidad-backend icalidad || true
-            docker rm icalidad-nginx icalidad-frontend icalidad-backend icalidad || true
-
-            # Iniciar sesión en GHCR y descargar nuevas imágenes
+            # Iniciar sesión en GHCR
             echo "${{ secrets.GHCR_TOKEN }}" | docker login ghcr.io -u ${{ github.repository_owner }} --password-stdin
-            docker pull $BACKEND_IMAGE
-            docker pull $FRONTEND_IMAGE
-            docker pull $NGINX_IMAGE
 
-            # 1. Iniciar Backend .NET (sin puertos públicos, IP fija interna)
-            docker run -d \
-              --name icalidad-backend \
-              --network icalidad-net \
-              --ip 172.23.0.2 \
-              --restart unless-stopped \
-              -e ASPNETCORE_ENVIRONMENT=Production \
-              -e DB_PROVIDER=SqlServer \
-              -e ConnectionStrings__DefaultConnection="Server=${{ secrets.DB_HOST }},${{ secrets.DB_PORT }};Database=${{ secrets.DB_NAME }};User Id=${{ secrets.DB_USER }};Password=${{ secrets.DB_PASS }};TrustServerCertificate=True;Encrypt=True;" \
-              -e JWT_SECRET="${{ secrets.JWT_SECRET }}" \
-              -e JWT_ISSUER="iCalidadAPI" \
-              -e JWT_AUDIENCE="iCalidadClients" \
-              -e Smtp__Host="${{ secrets.SMTP_HOST }}" \
-              -e Smtp__Port="${{ secrets.SMTP_PORT }}" \
-              -e Smtp__User="${{ secrets.SMTP_USER }}" \
-              -e Smtp__Password="${{ secrets.SMTP_PASSWORD }}" \
-              -e Smtp__From="${{ secrets.SMTP_FROM }}" \
-              -e Smtp__EnableSsl="${{ secrets.SMTP_ENABLE_SSL }}" \
-              $BACKEND_IMAGE
+            # 1. Backend .NET (solo si cambió o no está corriendo)
+            if [ "$DEPLOY_BACKEND" = "true" ] || ! docker ps --format '{{.Names}}' | grep -qx 'icalidad-backend'; then
+              echo ">>> Actualizando icalidad-backend..."
+              docker pull "$BACKEND_IMAGE"
+              docker stop icalidad-backend || true
+              docker rm icalidad-backend || true
+              docker run -d \
+                --name icalidad-backend \
+                --network icalidad-net \
+                --ip 172.23.0.2 \
+                --restart unless-stopped \
+                -e ASPNETCORE_ENVIRONMENT=Production \
+                -e DB_PROVIDER=SqlServer \
+                -e ConnectionStrings__DefaultConnection="Server=${{ secrets.DB_HOST }},${{ secrets.DB_PORT }};Database=${{ secrets.DB_NAME }};User Id=${{ secrets.DB_USER }};Password=${{ secrets.DB_PASS }};TrustServerCertificate=True;Encrypt=True;" \
+                -e JWT_SECRET="${{ secrets.JWT_SECRET }}" \
+                -e JWT_ISSUER="iCalidadAPI" \
+                -e JWT_AUDIENCE="iCalidadClients" \
+                -e Smtp__Host="${{ secrets.SMTP_HOST }}" \
+                -e Smtp__Port="${{ secrets.SMTP_PORT }}" \
+                -e Smtp__User="${{ secrets.SMTP_USER }}" \
+                -e Smtp__Password="${{ secrets.SMTP_PASSWORD }}" \
+                -e Smtp__From="${{ secrets.SMTP_FROM }}" \
+                -e Smtp__EnableSsl="${{ secrets.SMTP_ENABLE_SSL }}" \
+                "$BACKEND_IMAGE"
+            fi
 
-            # 2. Iniciar Frontend Next.js (sin puertos públicos, IP fija y mapping a backend)
-            docker run -d \
-              --name icalidad-frontend \
-              --network icalidad-net \
-              --ip 172.23.0.3 \
-              --add-host icalidad-backend:172.23.0.2 \
-              --restart unless-stopped \
-              -e BACKEND_API_URL="http://icalidad-backend:5175/api" \
-              -e NEXT_PUBLIC_API_URL="/api" \
-              -e NEXTAUTH_URL="${{ secrets.NEXTAUTH_URL }}" \
-              -e NEXTAUTH_SECRET="${{ secrets.NEXTAUTH_SECRET }}" \
-              -e JWT_SECRET="${{ secrets.JWT_SECRET }}" \
-              -e SECRET="${{ secrets.SECRET }}" \
-              $FRONTEND_IMAGE
+            # 2. Frontend Next.js (solo si cambió o no está corriendo)
+            if [ "$DEPLOY_FRONTEND" = "true" ] || ! docker ps --format '{{.Names}}' | grep -qx 'icalidad-frontend'; then
+              echo ">>> Actualizando icalidad-frontend..."
+              docker pull "$FRONTEND_IMAGE"
+              docker stop icalidad-frontend icalidad || true
+              docker rm icalidad-frontend icalidad || true
+              docker run -d \
+                --name icalidad-frontend \
+                --network icalidad-net \
+                --ip 172.23.0.3 \
+                --add-host icalidad-backend:172.23.0.2 \
+                --restart unless-stopped \
+                -e BACKEND_API_URL="http://icalidad-backend:5175/api" \
+                -e NEXT_PUBLIC_API_URL="/api" \
+                -e NEXTAUTH_URL="${{ secrets.NEXTAUTH_URL }}" \
+                -e NEXTAUTH_SECRET="${{ secrets.NEXTAUTH_SECRET }}" \
+                -e JWT_SECRET="${{ secrets.JWT_SECRET }}" \
+                -e SECRET="${{ secrets.SECRET }}" \
+                "$FRONTEND_IMAGE"
+            fi
 
-            # 3. Iniciar Nginx Reverse Proxy (escucha en el puerto 8084 con mapping directo)
-            docker run -d \
-              --name icalidad-nginx \
-              --network icalidad-net \
-              --ip 172.23.0.4 \
-              --add-host icalidad-frontend:172.23.0.3 \
-              --add-host icalidad-backend:172.23.0.2 \
-              --restart unless-stopped \
-              -p 127.0.0.1:8084:80 \
-              $NGINX_IMAGE
+            # 3. Nginx Reverse Proxy (solo si cambió o no está corriendo)
+            if [ "$DEPLOY_NGINX" = "true" ] || ! docker ps --format '{{.Names}}' | grep -qx 'icalidad-nginx'; then
+              echo ">>> Actualizando icalidad-nginx..."
+              docker pull "$NGINX_IMAGE"
+              docker stop icalidad-nginx || true
+              docker rm icalidad-nginx || true
+              docker run -d \
+                --name icalidad-nginx \
+                --network icalidad-net \
+                --ip 172.23.0.4 \
+                --add-host icalidad-frontend:172.23.0.3 \
+                --add-host icalidad-backend:172.23.0.2 \
+                --restart unless-stopped \
+                -p 127.0.0.1:8084:80 \
+                "$NGINX_IMAGE"
+            fi
 
             docker image prune -f
